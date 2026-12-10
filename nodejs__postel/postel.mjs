@@ -14,7 +14,7 @@ class postel{
   #target; //where to deliver
   
   constructor(){
-    switch(postel.#p2p.size()){
+    switch(postel.#p2p.size){
       case 0:
         this.#target = "/right";
         postel.#p2p.set("/left",this);
