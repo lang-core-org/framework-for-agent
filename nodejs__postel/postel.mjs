@@ -21,7 +21,7 @@ class postel{
   static #reading = undefined;
   static #idle = null;
   static #closed = 0;
-  #freceive = postel.#idle; //null idle, undefined reading body, function waiting
+  #freceive = postel.#idle; // function waiting
   #target; //where to deliver
   
   constructor(){
