@@ -1,4 +1,4 @@
-/*framework by me, cowork with Claude*/
+/*framework by me, cowork with Claude,Gemini*/
 import http from 'node:http';
 /*
 url: http://127.0.0.1:6573
@@ -16,6 +16,7 @@ class postel{
 
   static #reading = undefined;
   static #idle = null;
+  static #closed = 0;
   #freceive = postel.#idle; //null idle, undefined reading body, function waiting
   #target; //where to deliver
   
@@ -103,6 +104,7 @@ class postel{
   }
   
   static #close_handle(self,res,_no_used_){
+       self.#freceive = postel.#closed;
        res.writeHead(
             502,
             {
@@ -112,7 +114,7 @@ class postel{
                       "close"
             }
        );
-       res.end("peer has closed connection");
+       res.end("connection has closed, re-init if need");
   }
 
   async #post(req,res){
@@ -138,20 +140,44 @@ class postel{
       ){
         postel.#handle(this,res,other.#target);
         //other.#target is my own address
+      }else if(other.#freceive === postel.#closed){
+        postel.#close_handle(this,res,other.#target);
+        //other.#target is my own address
+        res.on(
+             "close",
+             () =>{
+                  this.#freceive = postel.#idle;
+                  other.#freceive = postel.#idle;
+                  postel.#handle = postel.#open_handle;
+             }
+        );
       }else{
         postel.#res_ok(this,res);
         other.#freceive(send);
       }
     }else{
       req.resume();
-      res.writeHead(
-        409,
-        {
-          "Content-Type":
-            "text/plain; charset=utf-8"
-        }
-      );
-      res.end("your previous post is still waiting for the reply, don't post again"); 
+     
+      if(this.#freceive ==== postel.#closed){
+           res.writeHead(
+                503,
+                {
+                     "Content-Type": "text/plain; charset=utf-8",
+                     "Retry-After": "5",
+                }
+           );
+           res.end("Service Unavailable: connection is resetting, please retry later.");
+      }else{
+           res.writeHead(
+                409,
+                {
+                     "Content-Type":
+                          "text/plain; charset=utf-8"
+                }
+           );
+           res.end("your previous post is still waiting for the reply, don't post again"); 
+      }
+     
     }
   }
   
