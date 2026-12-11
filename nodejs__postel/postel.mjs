@@ -2,8 +2,11 @@
 import http from 'node:http';
 /*
 url: http://127.0.0.1:6573
-init: callee POST "" (wait), then caller POST first words, then keep posting
-tel: POST /callee "non-empty" <===> Server <===> POST /caller "non-empty"
+init: 
+     callee POST once (body ignored, wait),
+     then caller POST first words,
+     then keep posting
+tel: POST /callee "content" <===> Server <===> POST /caller "content"
   /callee post as response of /caller
   /caller post as response of /callee
 */
@@ -41,7 +44,7 @@ class postel{
             "text/plain; charset=utf-8"
         }
       );
-      res.end("bad request: use POST /caller or /callee, callee posts empty first");
+      res.end("bad path, use POST /caller or /callee");
     }else if (req.method !== 'POST') {
       req.resume();
       res.writeHead(
@@ -83,7 +86,7 @@ class postel{
           "text/plain; charset=utf-8"
       }
     );
-    res.end("target unreachable");
+    res.end("peer is not waiting yet, retry later");  
     self.#freceive = null;
   }
 
@@ -123,7 +126,7 @@ class postel{
             "text/plain; charset=utf-8"
         }
       );
-      res.end("you have posted, don't post again");
+      res.end("your previous post is still waiting for the reply, don't post again"); 
     }
   }
   
