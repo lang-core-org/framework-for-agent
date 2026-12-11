@@ -103,6 +103,7 @@ class postel{
       let other = postel.#p2p.get(this.#target);
       if(other.#freceive === null){
         postel.#null_handle(this,res,other.#target);
+        //other.#target is my own address
       }else{
         res.writeHead(
           200,
