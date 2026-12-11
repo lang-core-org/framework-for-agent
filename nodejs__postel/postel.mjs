@@ -2,29 +2,29 @@
 import http from 'node:http';
 /*
 url: http://127.0.0.1:6573
-init: POST /left or /right "", then keep post to /left or /right
-tel: POST /left "non-empty" <===> Server <===> POST /right "non-empty"
-  /left post as response of /right
-  /right post as response of /left
+init: callee POST "" (wait), then caller POST first words, then keep posting
+tel: POST /callee "non-empty" <===> Server <===> POST /caller "non-empty"
+  /callee post as response of /caller
+  /caller post as response of /callee
 */
 class postel{
   static #p2p = new Map(); //my address -> postel
   
-  #freceive = null; //receive text
+  #freceive = null; //null idle, undefined reading body, function waiting
   #target; //where to deliver
   
   constructor(){
     switch(postel.#p2p.size){
       case 0:
-        this.#target = "/right";
-        postel.#p2p.set("/left",this);
+        this.#target = "/callee";
+        postel.#p2p.set("/caller", this);
         break;
       case 1:
-        this.#target = "/left";
-        postel.#p2p.set("/right",this);
+        this.#target = "/caller";
+        postel.#p2p.set("/callee", this);
         break;
       default:
-        throw new Error("no more sits");
+        throw new Error("no more seats");
     }
   }
 
@@ -40,7 +40,7 @@ class postel{
             "text/plain; charset=utf-8"
         }
       );
-      res.end("bad request: use POST /left or /right, then kept");
+      res.end("bad request: use POST /caller or /callee, callee posts empty first");
     }else if (req.method !== 'POST') {
       req.resume();
       res.writeHead(
