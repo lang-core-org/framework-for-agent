@@ -59,19 +59,41 @@ class postel{
     }
   }
 
+  static #res_close(self,res){
+       res.on(
+            "close",
+            () => {
+                 if(
+                      res.writableEnded === false
+                      && postel.#p2p.get(self.#target).#freceive === null
+                 ){
+                      postel.#null_handle = postel.#init_null_handle;
+                 }else{
+                      //pass
+                 }
+                 self.#freceive = null;
+            }
+       );
+  }
+
+  static #res_ok(self,res){
+       res.writeHead(
+            200,
+            {
+                 "Content-Type":
+                      "text/plain; charset=utf-8"
+            }
+       );
+       
+       self.#freceive = (receive) => {
+            res.end(receive);
+       };
+       postel.#res_close(self,res);
+  }
+
   static #init_null_handle(self,res,self_addr){
     if(self_addr=== "/callee"){
-      res.writeHead(
-        200,
-        {
-          "Content-Type":
-            "text/plain; charset=utf-8"
-        }
-      );
-      self.#freceive = (receive) => {
-        res.end(receive);
-        self.#freceive = null;
-      };
+      postel.#res_ok(self,res);
       postel.#null_handle = postel.#tel_null_handle;
     }else{
       postel.#tel_null_handle(self,res,self_addr);
@@ -87,7 +109,7 @@ class postel{
       }
     );
     res.end("peer is not waiting yet, retry later");  
-    self.#freceive = null;
+    postel.#res_close(self,res);
   }
 
   async #post(req,res){
@@ -105,17 +127,7 @@ class postel{
         postel.#null_handle(this,res,other.#target);
         //other.#target is my own address
       }else{
-        res.writeHead(
-          200,
-          {
-            "Content-Type":
-              "text/plain; charset=utf-8"
-          }
-        );
-        this.#freceive = (receive) => {
-          res.end(receive);
-          this.#freceive = null;
-        };
+        postel.#res_ok(this,res);
         other.#freceive(send);
       }
     }else{
