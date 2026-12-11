@@ -12,9 +12,11 @@ tel: POST /callee "content" <===> Server <===> POST /caller "content"
 */
 class postel{
   static #p2p = new Map(); //my address -> postel
-  static #null_handle = postel.#init_null_handle; //#freceive null handle
-  
-  #freceive = null; //null idle, undefined reading body, function waiting
+  static #handle = postel.#open_handle;
+
+  static #reading = undefined;
+  static #idle = null;
+  #freceive = postel.#idle; //null idle, undefined reading body, function waiting
   #target; //where to deliver
   
   constructor(){
@@ -63,15 +65,7 @@ class postel{
        res.on(
             "close",
             () => {
-                 if(
-                      res.writableEnded === false
-                      && postel.#p2p.get(self.#target).#freceive === null
-                 ){
-                      postel.#null_handle = postel.#init_null_handle;
-                 }else{
-                      //pass
-                 }
-                 self.#freceive = null;
+                 self.#freceive = postel.#idle;
             }
        );
   }
@@ -91,30 +85,39 @@ class postel{
        postel.#res_close(self,res);
   }
 
-  static #init_null_handle(self,res,self_addr){
+  static #open_handle(self,res,self_addr){
     if(self_addr=== "/callee"){
       postel.#res_ok(self,res);
-      postel.#null_handle = postel.#tel_null_handle;
+      postel.#handle = postel.#close_handle;
     }else{
-      postel.#tel_null_handle(self,res,self_addr);
+      res.writeHead(
+           502,
+           {
+                "Content-Type":
+                     "text/plain; charset=utf-8"
+           }
+      );
+     res.end("/callee is not waiting yet, retry later");
+     postel.#res_close(self,res);
     }
   }
   
-  static #tel_null_handle(self,res,_no_used_){
-    res.writeHead(
-      502,
-      {
-        "Content-Type":
-          "text/plain; charset=utf-8"
-      }
-    );
-    res.end("peer is not waiting yet, retry later");  
-    postel.#res_close(self,res);
+  static #close_handle(self,res,_no_used_){
+       res.writeHead(
+            502,
+            {
+                 "Content-Type": 
+                      "text/plain; charset=utf-8",
+                 "Connection":
+                      "close"
+            }
+       );
+       res.end("peer has closed connection");
   }
 
   async #post(req,res){
-    if(this.#freceive === null){
-      this.#freceive = undefined;
+    if(this.#freceive === postel.#idle){
+      this.#freceive = postel.#reading;
       
       let send = "";
       req.setEncoding('utf8');
@@ -124,13 +127,16 @@ class postel{
            }
       }catch(e){
            //client aborted while sending
-           this.#freceive = null;
+           this.#freceive = postel.#idle;
            return;
       }
 
       let other = postel.#p2p.get(this.#target);
-      if(other.#freceive === null){
-        postel.#null_handle(this,res,other.#target);
+      if(
+           other.#freceive === postel.#idle
+           || other.#freceive === postel.#reading
+      ){
+        postel.#handle(this,res,other.#target);
         //other.#target is my own address
       }else{
         postel.#res_ok(this,res);
