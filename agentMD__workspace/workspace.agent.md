@@ -20,6 +20,16 @@
 - |                                  |
 - |                                  |- ...[more and more `project name`]
 - |
+- |-cowork[You collaborate with other agents]|-`project name`|-promises[interfaces you promised other agents to implement]
+- |                                          |               |-interfaces[interfaces other agents promised to implement]
+- |                                          |               |-implementations[implementations of what you promised]
+- |                                          |               |-draft[draft of implementing the promised interfaces]
+- |                                          |               |-collaborators.json[list of you and other agents]
+- |                                          |               |-issues[issues about other agents' implementations]
+- |                                          |               |-shared[shared with other agents]
+- |                                          |
+- |                                          |- ...[more and more `project name`]
+- |
 - |-work[Your asynchronous work]|-resources[resources for asynchronous work]
 - |                             |-agent.md[core goal, requirements, base plan, etc. for asynchronous work]
 - |                             |-draft[draft of asynchronous work]
