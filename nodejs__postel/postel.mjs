@@ -9,6 +9,7 @@ tel: POST /callee "non-empty" <===> Server <===> POST /caller "non-empty"
 */
 class postel{
   static #p2p = new Map(); //my address -> postel
+  static #null_handle = postel.#init_null_handle; //#freceive null handle
   
   #freceive = null; //null idle, undefined reading body, function waiting
   #target; //where to deliver
@@ -55,6 +56,37 @@ class postel{
     }
   }
 
+  static #init_null_handle(self,res,self_addr){
+    if(self_addr=== "/callee"){
+      res.writeHead(
+        200,
+        {
+          "Content-Type":
+            "text/plain; charset=utf-8"
+        }
+      );
+      self.#freceive = (receive) => {
+        res.end(receive);
+        self.#freceive = null;
+      };
+      postel.#null_handle = postel.#tel_null_handle;
+    }else{
+      postel.#tel_null_handle(self,res,self_addr);
+    }
+  }
+  
+  static #tel_null_handle(self,res,_no_used_){
+    res.writeHead(
+      502,
+      {
+        "Content-Type":
+          "text/plain; charset=utf-8"
+      }
+    );
+    res.end("target unreachable");
+    self.#freceive = null;
+  }
+
   async #post(req,res){
     if(this.#freceive === null){
       this.#freceive = undefined;
@@ -66,38 +98,8 @@ class postel{
       }
 
       let other = postel.#p2p.get(this.#target);
-      if(send === ""){
-        res.writeHead(
-          200,
-          {
-            "Content-Type":
-              "text/plain; charset=utf-8"
-          }
-        );
-        this.#freceive = (receive) => {
-          res.end(receive);
-          this.#freceive = null;
-        };
-      }else if(other === undefined){
-        res.writeHead(
-          404,
-          {
-            "Content-Type":
-              "text/plain; charset=utf-8"
-          }
-        );
-        res.end("target not found");
-        this.#freceive = null;
-      }else if(other.#freceive === null){
-        res.writeHead(
-          502,
-          {
-            "Content-Type":
-              "text/plain; charset=utf-8"
-          }
-        );
-        res.end("target unreachable");
-        this.#freceive = null;
+      if(other.#freceive === null){
+        postel.#null_handle(this,res,other.#target);
       }else{
         res.writeHead(
           200,
