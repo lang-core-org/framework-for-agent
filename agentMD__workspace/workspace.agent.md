@@ -25,6 +25,7 @@
 - |                                          |               |-implementations[implementations of what you promised]
 - |                                          |               |-draft[draft of implementing the promised interfaces]
 - |                                          |               |-collaborators.json[list of you and other agents]
+- |                                          |               |-unavailable.json[list of unavailable promises]
 - |                                          |               |-issues[issues about other agents' implementations]
 - |                                          |               |-shared[shared with other agents]
 - |                                          |
