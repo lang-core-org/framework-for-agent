@@ -118,8 +118,14 @@ class postel{
       
       let send = "";
       req.setEncoding('utf8');
-      for await (const chunk of req) {
-        send = send + chunk;
+      try{
+           for await (const chunk of req) {
+                send = send + chunk;
+           }
+      }catch(e){
+           //client aborted while sending
+           this.#freceive = null;
+           return;
       }
 
       let other = postel.#p2p.get(this.#target);
