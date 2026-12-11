@@ -9,6 +9,10 @@ init:
 tel: POST /callee "content" <===> Server <===> POST /caller "content"
   /callee post as response of /caller
   /caller post as response of /callee
+reset:
+  on disconnect, each side receives 502 once
+  retries while waiting for peer receive 503
+  after both sides receive 502, server resets to init
 */
 class postel{
   static #p2p = new Map(); //my address -> postel
@@ -114,7 +118,7 @@ class postel{
                       "close"
             }
        );
-       res.end("connection has closed, re-init if need");
+       res.end("connection has closed, wait for peer to close then re-init");
   }
 
   async #post(req,res){
@@ -158,7 +162,7 @@ class postel{
     }else{
       req.resume();
      
-      if(this.#freceive ==== postel.#closed){
+      if(this.#freceive === postel.#closed){
            res.writeHead(
                 503,
                 {
@@ -166,7 +170,7 @@ class postel{
                      "Retry-After": "5",
                 }
            );
-           res.end("Service Unavailable: connection is resetting, please retry later.");
+           res.end("service unavailable: connection is resetting, retry later");
       }else{
            res.writeHead(
                 409,
