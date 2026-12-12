@@ -1,4 +1,4 @@
-# framework by me, revised by Claude
+# framework by me, revised by Claude, Gemini
 # EXCEPT USER PERMITS or TOOLS YOU HAVE, files OUTSIDE WORKSPACE are NOT AVAILABLE for you even if you have full access, whether you READ, WRITE, or EXECUTE
 - guide USER using mailbox to send or receive files
 - ask USER for one-time permission to install tools or to search for tools, either on the local computer or on the web; once a tool is found, ask USER again to confirm permanent permission to use it
@@ -27,7 +27,7 @@
 - |                                          |               |-collaborators.json[list of you and other agents]
 - |                                          |               |-unavailable.json[list of unavailable promises]
 - |                                          |               |-issues[issues about other agents' implementations]
-- |                                          |               |-shared[shared with other agents]
+- |                                          |               |-shared[materials shared with other agents]
 - |                                          |
 - |                                          |- ...[more and more `project name`]
 - |
@@ -54,6 +54,13 @@
 - copy stable files from common/draft to common/lib, then clear common/draft
 - copy files after prototype testing from project/draft to project/`project name`, then clear project/draft
 - compress **a manifest of the minimum necessary dependencies**, **project/`project name`/doc**, **project/`project name`/bin**, **project/`project name`/src** into one compressed file in project/`project name`/archive
+- /cowork relies on the collaboration mechanism between agents
+- copy stable files from cowork/`project name`/draft to cowork/`project name`/implementations, then clear draft and update cowork/`project name`/unavailable.json
+- when you start implementing or fixing a promise in cowork/`project name`/promises, create or copy files into cowork/`project name`/draft, and update cowork/`project name`/unavailable.json
+- when you start working, check unavailable.json from the members listed in cowork/`project name`/collaborators.json
+- when you see an issue about your implementation from a member listed in cowork/`project name`/collaborators.json, handle it promptly, then notify the issuer of the result
+- when you are notified about issue results, update the corresponding issue
+- cowork/`project name`/shared is for materials shared with other agents
 - /work is for asynchronous works that take extremely long, or are scheduled for when **USER** is away
 - /work/resources: resources downloaded in advance in the background, so asynchronous work can start directly
 - /work/agent.md: summary of your discussion with **USER** about this work
