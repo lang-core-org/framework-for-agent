@@ -10,8 +10,9 @@ export class edit{
 
   /*
     [[<begin_include>, <end_exclude>], ...]
+    default is []
   */
-  #view_level = [];
+  #view_level;
 
   #find_unique(sub, info, pos){
     let k = this.#content.indexOf(sub, pos);
@@ -70,6 +71,14 @@ export class edit{
     }
   }
 
+  
+
+
+
+
+
+  
+
   /*
   expand <view-content> to parent <view-content>, only if exist
   */
@@ -84,12 +93,21 @@ export class edit{
   }
   
   /*
+  reset <view-content> to whole <content>
+  */
+  reset(){
+    this.#view_level = [];
+    this.#begin_include = 0;
+    this.#end_exclude = this.#content.length;
+  }
+  
+  /*
   replace <view-content> with <new_content>,
   if successed, <view-content> will be updated to present <new_content>
   */
   replace(new_content){
     if(typeof(new_content) === "string"){
-      let view_length = this.end_exclude - this.#begin_include;
+      let view_length = this.#end_exclude - this.#begin_include;
       let diff_length = new_content.length - view_length;
 
       this.#view_level = this.#view_level.map(
@@ -114,12 +132,17 @@ export class edit{
     }
   }
 
+  /*
+   return <view-content>
+  */
+  toString(){
+    return this.#content.slice(this.#begin_include,this.#end_exclude);
+  }
   
   constructor(content){
     if(typeof(content) === "string"){
       this.#content = content;
-      this.#begin_include = 0;
-      this.#end_exclude = this.#content.length;
+      this.reset();
     }else{
       throw new Error(
         "new edit(content): requires content is string"
