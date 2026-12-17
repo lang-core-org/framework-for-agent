@@ -72,7 +72,7 @@ export class edit{
       return this.toString();
     }else{
       throw new Error(
-        "edit.locate(before, after): requires all params is string"
+        "edit.#subview(before, after): requires all params is string"
       );
     }
   }
