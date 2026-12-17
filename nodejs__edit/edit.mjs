@@ -14,10 +14,10 @@ export class edit{
   */
   #view_level;
 
-  #find_unique(sub, info, pos){
-    let k = this.#content.indexOf(sub, pos);
-    let is_exist = (t) => pos <= t && t + sub.length <= this.#end_exclude;
-    let where = `<content> from ${pos} (includes) to ${this.#end_exclude} (excludes)`;
+  #find_unique(sub, info, begin_include, end_exclude){
+    let k = this.#content.indexOf(sub, begin_include);
+    let is_exist = (t) => pos <= t && t + sub.length <= end_exclude;
+    let where = `<content> from ${begin_include} (includes) to ${end_exclude} (excludes)`;
     if(is_exist(k) === false){
       throw new Error(
         `${info} not found in ${where}`
@@ -36,15 +36,15 @@ export class edit{
   }
 
   /*
-  locate a subview of <view-content> between <before> and <after>,
-  if successed, <view-content> will be updated to this subview
+  <parent-view-content>: <content> from <parent_begin_include> to <parent_end_exclude>
+  locate a subview of <parent-view-content> between <before> and <after>
   specially:
-    <before> "" is begin of <view-content>
-    <after> "" is end of <view-content>
+    <before> "" is begin of <parent-view-content>
+    <after> "" is end of <parent-view-content>
   returns:
-    newest <view-content>
+    [<subview_begin_include>, <subview_end_exclude>]
   */
-  #subview(before, after, view_level_update){
+  #subview(before, after, parent_begin_include, parent_end_exclude){
     if(
       typeof(before) === "string"
       && typeof(after) === "string"
@@ -53,47 +53,54 @@ export class edit{
       let end_exclude;
       
       if(before === ""){
-        begin_include = this.#begin_include;
+        begin_include = parent_begin_include;
       }else{
-        begin_include = this.#find_unique(before, "<before>", this.#begin_include) + before.length;
+        begin_include = this.#find_unique(before, "<before>", parent_begin_include, parent_end_exclude) + before.length;
       }
       
       if(after === ""){
-        end_exclude = this.#end_exclude;
+        end_exclude = parent_end_exclude;
       }else{
-        end_exclude = this.#find_unique(after, "<after>", begin_include);
+        end_exclude = this.#find_unique(after, "<after>", begin_include, parent_end_exclude);
       }
       
-      view_level_update();
-      
-      this.#begin_include = begin_include;
-      this.#end_exclude = end_exclude;
-
-      return this.toString();
+      return [begin_include, end_exclude];
     }else{
       throw new Error(
         "edit.#subview(before, after): requires all params is string"
       );
     }
   }
-
+  
   /*
-  see more at: this.#subview
+  locate a subview of <view-content> between <before> and <after>,
+  if successed, <view-content> will be updated to this subview
   lastest view_level will be original <view-content>
+  specially:
+    <before> "" is begin of <view-content>
+    <after> "" is end of <view-content>
+  returns:
+    newest <view-content>
   */
   locate(before, after){
-    return this.#subview(
+    let [begin_include, end_exclude] = this.#subview(
       before,
       after,
-      () => {
-        this.#view_level.push(
-          [
-            this.#begin_include,
-            this.#end_exclude
-          ]
-        );
-      }
+      this.#begin_include,
+      this.#end_exclude
     );
+
+    this.#view_level.push(
+      [
+        this.#begin_include,
+        this.#end_exclude
+      ]
+    );
+    
+    this.#begin_include = begin_include;
+    this.#end_exclude = end_exclude;
+
+    return this.toString();
   }
 
   /*
@@ -118,15 +125,22 @@ export class edit{
     this.#view_level.push(
       [this.#begin_include, this.#end_exclude]
     );
+
+    [begin_include, end_exclude] = this.#sub_view(
+      before,
+      after,
+      begin_include,
+      end_exclude
+    );
     
     this.#begin_include = begin_include;
     this.#end_exclude = end_exclude;
     
-    return this.#subview(before, after, () => {});
+    return this.toString();
   }
 
   /*
-  locate a whole subview of parent <view-content>,
+  locate a subview of parent <view-content>,
   after this <view-content>, between <before> and <after>
   if successed, <view-content> will be updated to this subview
   lastest view_level will be parent <view-content>
@@ -147,21 +161,20 @@ export class edit{
     this.#view_level.push(
       [this.#begin_include, this.#end_exclude]
     );
+
+    [begin_include, end_exclude] = this.#sub_view(
+      before,
+      after,
+      begin_include,
+      end_exclude
+    );
     
     this.#begin_include = begin_include;
     this.#end_exclude = end_exclude;
     
-    return this.#subview(before, after, () => {});
+    return this.toString();
   }
-
   
-
-
-
-
-
-  
-
   /*
   expand <view-content> to parent <view-content>, only if exist
   returns:
