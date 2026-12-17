@@ -266,7 +266,7 @@ export class edit{
         match_result.push(
           {
             "this_matched": matched[0],
-            "variable": match.groups ?? {}
+            "variable": matched.groups ?? {}
           }
         );
       }
