@@ -117,7 +117,7 @@ export class edit{
     
     begin_include = this.#end_exclude;
     this.expand();
-    end_include = this.#end_exclude;
+    end_exclude = this.#end_exclude;
     
     this.#view_level.push(
       [this.#begin_include, this.#end_exclude]
