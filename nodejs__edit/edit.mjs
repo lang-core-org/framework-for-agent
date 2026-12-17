@@ -7,7 +7,6 @@ export class edit{
   #begin_include;
   #end_exclude;
 
-
   #find_unique(sub,info,pos){
     let k = this.#content.indexOf(sub,pos);
     let is_exist = (t) => pos <= t && t + sub.length <= this.#end_exclude;
@@ -36,7 +35,7 @@ export class edit{
      <before> "" is begin of <view-content>
      <after> "" is end of <view-content>
   */
-  #locate(before,after){
+  locate(before,after){
     if(
       typeof(before) === "string"
       && typeof(after) === "string"
@@ -61,6 +60,30 @@ export class edit{
       );
     }
   }
+  
+  /*
+  replace <view-content> with <new_content>,
+  if successed, <view-content> will be updated to present <new_content>
+  */
+  replace(new_content){
+    if(typeof(new_content) === "string"){
+      let begin_include = this.#begin_include;
+      let end_exclude = begin_include + new_content.length;
+      
+      this.#content =
+        this.#content.slice(0, this.#begin_include)
+        + new_content
+        + this.#content.slice(this.#end_exclude, this.#content.length);
+      
+      this.#begin_include = begin_include;
+      this.#end_exclude = end_exclude;
+    }else{
+      throw new Error(
+        "edit.replace(new_content): requires new_content is string"
+      );
+    }
+  }
+
   
   constructor(content){
     if(typeof(content) === "string"){
