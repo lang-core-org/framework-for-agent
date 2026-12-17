@@ -1,4 +1,4 @@
-/*framework by me, cowork with Gemini*/
+/*framework by me, cowork with Gemini, Claude*/
 export class edit{
   /*
   <view-content> : <content> from <begin_include> to <end_exclude>
