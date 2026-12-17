@@ -273,7 +273,7 @@ export class edit{
       return match_result;
     }else{
       throw new Error(
-        "edit.check(regexp): requires regexp is string"
+        "edit.line_checker(regexp): requires regexp is string"
       );
     }
   }
