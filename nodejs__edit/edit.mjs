@@ -38,7 +38,7 @@ export class edit{
   /*
   <parent-view-content>: <content> from <parent_begin_include> to <parent_end_exclude>
   locate a subview of <parent-view-content> between <before> and <after>
-  specially:
+  note:
     <before> "" is begin of <parent-view-content>
     <after> "" is end of <parent-view-content>
   returns:
@@ -73,7 +73,7 @@ export class edit{
   }
 
   /*
-  pop lastest view_level, only if exist
+  pop latest view_level, only if exist
   returns:
     [<lastest_begin_include>, <lastest_end_exclude>]
   */
@@ -89,9 +89,9 @@ export class edit{
   
   /*
   locate a subview of <view-content> between <before> and <after>,
-  if successed, <view-content> will be updated to this subview
-  lastest view_level will be original <view-content>
-  specially:
+  if succeed, <view-content> will be updated to this subview
+  latest view_level will be original <view-content>
+  note:
     <before> "" is begin of <view-content>
     <after> "" is end of <view-content>
   returns:
@@ -121,9 +121,9 @@ export class edit{
   /*
   locate a subview of parent <view-content>,
   before this <view-content>, between <before> and <after>
-  if successed, <view-content> will be updated to this subview
-  lastest view_level will be parent <view-content>
-  specially:
+  if succeed, <view-content> will be updated to this subview
+  latest view_level will be parent <view-content>
+  note:
     <before> "" is begin of parent <view-content>
     <after> "" is before this <view-content>
   returns:
@@ -157,9 +157,9 @@ export class edit{
   /*
   locate a subview of parent <view-content>,
   after this <view-content>, between <before> and <after>
-  if successed, <view-content> will be updated to this subview
-  lastest view_level will be parent <view-content>
-  specially:
+  if succeed, <view-content> will be updated to this subview
+  latest view_level will be parent <view-content>
+  note:
     <before> "" is after this <view-content>
     <after> "" is end of parent <view-content>
   returns:
@@ -249,7 +249,7 @@ export class edit{
 
   
   /*
-  check <view-content> via regexp under mode gv
+  check <view-content> via regexp under mode gmv
   returns:
   [
      {
@@ -258,9 +258,9 @@ export class edit{
     }, ...
   ]
   */
-  check(regexp){
+  line_checker(regexp){
     if(typeof(regexp) === "string"){
-      regexp = new RegExp(regexp, "gv");
+      regexp = new RegExp(regexp, "gmv");
       let match_result = [];
       for(let matched of this.toString().matchAll(regexp)){
         match_result.push(
