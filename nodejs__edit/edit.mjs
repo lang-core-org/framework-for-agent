@@ -56,7 +56,7 @@ export class edit{
       this.#end_exclude = end_exclude;
     }else{
       throw new Error(
-        "edit.#locate(before,after): requires all params is string"
+        "edit.locate(before,after): requires all params is string"
       );
     }
   }
