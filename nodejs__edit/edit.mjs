@@ -11,13 +11,13 @@ export class edit{
   #find_unique(sub,info,pos){
     let k = this.#content.indexOf(sub,pos);
     let is_absent = (t) => t === -1 || t >= this.#end_exclude;
-    let where = `<content> from ${pos} (includes) to ${this.#end_excude} (excludes)`;
+    let where = `<content> from ${pos} (includes) to ${this.#end_exclude} (excludes)`;
     if(is_absent(k) === true){
       throw new Error(
         `${info} not found in ${where}`
       );
     }else if(
-      isabsent(
+      is_absent(
         this.#content.indexOf(sub,k + sub.length)
       ) === true
     ){
