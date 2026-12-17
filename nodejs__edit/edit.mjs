@@ -16,7 +16,7 @@ export class edit{
 
   #find_unique(sub, info, begin_include, end_exclude){
     let k = this.#content.indexOf(sub, begin_include);
-    let is_exist = (t) => pos <= t && t + sub.length <= end_exclude;
+    let is_exist = (t) => begin_include <= t && t + sub.length <= end_exclude;
     let where = `<content> from ${begin_include} (includes) to ${end_exclude} (excludes)`;
     if(is_exist(k) === false){
       throw new Error(
