@@ -1,45 +1,76 @@
 /*framework by me, cowork with Gemini*/
 export class edit{
+  /*
+  <view-content> : <content> from <begin_include> to <end_exclude>
+  */
   #content;
+  #begin_include;
+  #end_exclude;
 
 
-
-  static #find_unique(str,sub,info,pos){
-    let k = str.indexOf(sub,pos);
-    if(k === -1){
-      throw new Error(`${info} not found`);
-    }else if(str.indexOf(sub,k + sub.length) === -1){
+  #find_unique(sub,info,pos){
+    let k = this.#content.indexOf(sub,pos);
+    let is_absent = (t) => t === -1 || t >= this.#end_exclude;
+    let where = `<content> from ${pos} (includes) to ${this.#end_excude} (excludes)`;
+    if(is_absent(k) === true){
+      throw new Error(
+        `${info} not found in ${where}`
+      );
+    }else if(
+      isabsent(
+        this.#content.indexOf(sub,k + sub.length)
+      ) === true
+    ){
       return k;
     }else{
-      throw new Error(`${info} is not unique`);
+      throw new Error(
+        `${info} is not unique in ${where}`
+      );
     }
   }
   
   /*
-  located a part of <content> between <before> and <after>
-     <before> unique in while <content>
-     <after> unique after <before>
+  locate a part of <view-content> between <before> and <after>,
+  if successed, <view-content> will be updated to present located part
   specially:
-      <before> is "": content start 
-      <after> is "": content end
+     <before> "" is begin of <view-content>
+     <after> "" is end of <view-content>
   */
   #locate(before,after){
     if(
       typeof(before) === "string"
       && typeof(after) === "string"
     ){
-      let start = 0;
-      let end = this.#content.length - 1;
+      let begin_include;
+      let end_exclude;
+      if(before === ""){
+        begin_include = this.#begin_include;
+      }else{
+        begin_include = this.#find_unique(before,"<before>",this.#begin_include) + before.length;
+      }
+      if(after === ""){
+        end_exclude = this.#end_exclude;
+      }else{
+        end_exclude = this.#find_unique(after,"<after>",begin_include);
+      }
+      this.#begin_include = begin_include;
+      this.#end_exclude = end_exclude;
     }else{
-      throw new Error("edit.#locate(before,after): requires all params is string");
+      throw new Error(
+        "edit.#locate(before,after): requires all params is string"
+      );
     }
   }
   
   constructor(content){
     if(typeof(content) === "string"){
       this.#content = content;
+      this.#begin_include = 0;
+      this.#end_exclude = this.#content.length;
     }else{
-      throw new Error("new edit(content): requires content is string");
+      throw new Error(
+        "new edit(content): requires content is string"
+      );
     }
   }
 }
