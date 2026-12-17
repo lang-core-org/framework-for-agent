@@ -25,30 +25,30 @@ export class edit{
   }
 
   /*
-  return index of <sub> in <content> from <begin_include> to <end_exclude>
+  return begin index of <sub> in <content> from <begin_include> to <end_exclude>
   return undefined if not found
   */
   #indexOf(sub, begin_include, end_exclude){
-    let max_begin_include = end_exclude - sub.length;
-    let j = undefined;
-    for(let i = begin_include; i <= max_begin_include; i = i + 1){
-      for(j = i; j < end_exclude; j = j + 1){
-        if(this.#content[j] !== sub[j]){
-          j = undefined;
+    let k = undefined;
+    for(let i = begin_include; i <= end_exclude - sub.length; i = i + 1){
+      k = i;
+      for(let j = i; j < i + sub.length; j = j + 1){
+        if(this.#content[j] !== sub[j - i]){
+          k = undefined;
           break;
         }else{
           //pass
         }
       }
 
-      if(j === undefined){
+      if(k === undefined){
         //pass
       }else{
         break;
       }
     }
 
-    return j;
+    return k;
   }
 
   #find_unique(sub, info, begin_include, end_exclude){
@@ -96,7 +96,7 @@ export class edit{
       if(after === ""){
         end_exclude = parent_end_exclude;
       }else{
-        after = edit.#garpheme_list(after);
+        after = edit.#grapheme_list(after);
         end_exclude = this.#find_unique(after, "<after>", begin_include, parent_end_exclude);
       }
       
@@ -162,7 +162,7 @@ export class edit{
       [this.#begin_include, this.#end_exclude]
     );
 
-    [begin_include, end_exclude] = this.#sub_view(
+    [begin_include, end_exclude] = this.#subview(
       before,
       after,
       begin_include,
@@ -198,7 +198,7 @@ export class edit{
       [this.#begin_include, this.#end_exclude]
     );
 
-    [begin_include, end_exclude] = this.#sub_view(
+    [begin_include, end_exclude] = this.#subview(
       before,
       after,
       begin_include,
@@ -268,7 +268,7 @@ export class edit{
         result[this.#begin_include + i] = new_content[i];
       }
       for(let i = this.#end_exclude; i < this.#content.length; i = i + 1){
-        result[i] = this.#content[i];
+        result[i + diff_length] = this.#content[i];
       }
       this.#content = result;
       
