@@ -14,18 +14,52 @@ export class edit{
   */
   #view_level;
 
+
+  static #und_segmenter = new Intl.Segmenter('und');
+  
+  static #grapheme_list(src){
+    return Array.from(
+      edit.#und_segmenter.segment(src),
+      ( {segment} ) => segment.normalize("NFC")
+    );
+  }
+
+  /*
+  return index of <sub> in <content> from <begin_include> to <end_exclude>
+  return undefined if not found
+  */
+  #indexOf(sub, begin_include, end_exclude){
+    let max_begin_include = end_exclude - sub.length;
+    let j = undefined;
+    for(let i = begin_include; i <= max_begin_include; i = i + 1){
+      for(j = i; j < end_exclude; j = j + 1){
+        if(this.#content[j] !== sub[j]){
+          j = undefined;
+          break;
+        }else{
+          //pass
+        }
+      }
+
+      if(j === undefined){
+        //pass
+      }else{
+        break;
+      }
+    }
+
+    return j;
+  }
+
   #find_unique(sub, info, begin_include, end_exclude){
-    let k = this.#content.indexOf(sub, begin_include);
-    let is_exist = (t) => pos <= t && t + sub.length <= end_exclude;
+    let k = this.#indexOf(sub, begin_include, end_exclude);
     let where = `<content> from ${begin_include} (includes) to ${end_exclude} (excludes)`;
-    if(is_exist(k) === false){
+    if(k === undefined){
       throw new Error(
         `${info} not found in ${where}`
       );
     }else if(
-      is_exist(
-        this.#content.indexOf(sub, k + 1)
-      ) === false
+      this.#indexOf(sub, k + 1, end_exclude) === undefined
     ){
       return k;
     }else{
@@ -55,12 +89,14 @@ export class edit{
       if(before === ""){
         begin_include = parent_begin_include;
       }else{
+        before =  edit.#grapheme_list(before);
         begin_include = this.#find_unique(before, "<before>", parent_begin_include, parent_end_exclude) + before.length;
       }
       
       if(after === ""){
         end_exclude = parent_end_exclude;
       }else{
+        after = edit.#garpheme_list(after);
         end_exclude = this.#find_unique(after, "<after>", begin_include, parent_end_exclude);
       }
       
@@ -211,6 +247,8 @@ export class edit{
   */
   replace(new_content){
     if(typeof(new_content) === "string"){
+      new_content =  edit.#grapheme_list(new_content);
+      
       let view_length = this.#end_exclude - this.#begin_include;
       let diff_length = new_content.length - view_length;
 
@@ -222,10 +260,17 @@ export class edit{
       let begin_include = this.#begin_include;
       let end_exclude = this.#end_exclude + diff_length;
       
-      this.#content =
-        this.#content.slice(0, this.#begin_include)
-        + new_content
-        + this.#content.slice(this.#end_exclude, this.#content.length);
+      let result = new Array(this.#content.length + diff_length);
+      for(let i = 0; i < this.#begin_include; i = i + 1){
+        result[i] = this.#content[i];
+      }
+      for(let i = 0; i < new_content.length; i = i + 1){
+        result[this.#begin_include + i] = new_content[i];
+      }
+      for(let i = this.#end_exclude; i < this.#content.length; i = i + 1){
+        result[i] = this.#content[i];
+      }
+      this.#content = result;
       
       this.#begin_include = begin_include;
       this.#end_exclude = end_exclude;
@@ -242,12 +287,12 @@ export class edit{
    return <view-content>
   */
   toString(){
-    return this.#content.slice(this.#begin_include,this.#end_exclude);
+    return this.#content.slice(this.#begin_include,this.#end_exclude).join("");
   }
   
   constructor(content){
     if(typeof(content) === "string"){
-      this.#content = content;
+      this.#content = edit.#grapheme_list(content);
       this.reset();
     }else{
       throw new Error(
