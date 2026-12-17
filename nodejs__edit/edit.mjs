@@ -39,8 +39,10 @@ export class edit{
   locate a subview of <view-content> between <before> and <after>,
   if successed, <view-content> will be updated to this subview
   specially:
-     <before> "" is begin of <view-content>
-     <after> "" is end of <view-content>
+    <before> "" is begin of <view-content>
+    <after> "" is end of <view-content>
+  returns:
+    newest <view-content>
   */
   locate(before, after){
     if(
@@ -49,21 +51,27 @@ export class edit{
     ){
       let begin_include;
       let end_exclude;
+      
       if(before === ""){
         begin_include = this.#begin_include;
       }else{
         begin_include = this.#find_unique(before, "<before>", this.#begin_include) + before.length;
       }
+      
       if(after === ""){
         end_exclude = this.#end_exclude;
       }else{
         end_exclude = this.#find_unique(after, "<after>", begin_include);
       }
+      
       this.#view_level.push(
         [this.#begin_include, this.#end_exclude]
       );
+      
       this.#begin_include = begin_include;
       this.#end_exclude = end_exclude;
+
+      return this.toString();
     }else{
       throw new Error(
         "edit.locate(before, after): requires all params is string"
@@ -81,6 +89,8 @@ export class edit{
 
   /*
   expand <view-content> to parent <view-content>, only if exist
+  returns:
+    newest <view-content>
   */
   expand(){
     if(this.#view_level.length === 0){
@@ -89,21 +99,27 @@ export class edit{
       );
     }else{
       [this.#begin_include, this.#end_exclude] = this.#view_level.pop();
+      return this.toString();
     }
   }
   
   /*
   reset <view-content> to whole <content>
+  returns:
+    newest <view-content>
   */
   reset(){
     this.#view_level = [];
     this.#begin_include = 0;
     this.#end_exclude = this.#content.length;
+    return this.toString();
   }
   
   /*
   replace <view-content> with <new_content>,
   if successed, <view-content> will be updated to present <new_content>
+  returns:
+    newest <view-content>
   */
   replace(new_content){
     if(typeof(new_content) === "string"){
@@ -125,6 +141,8 @@ export class edit{
       
       this.#begin_include = begin_include;
       this.#end_exclude = end_exclude;
+
+      return this.toString();
     }else{
       throw new Error(
         "edit.replace(new_content): requires new_content is string"
