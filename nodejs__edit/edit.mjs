@@ -79,6 +79,56 @@ export class edit{
     }
   }
 
+  /*
+  locate a whole subview of parent <view-content>,
+  before this <view-content>
+  if successed, <view-content> will be updated to this subview
+  returns:
+    newest <view-content>
+  */
+  previous(){
+    let begin_include;
+    let end_exclude;
+    
+    end_exclude = this.#begin_include;
+    this.expand();
+    begin_include = this.#begin_include;
+    
+    this.#view_level.push(
+      [this.#begin_include, this.#end_exclude]
+    );
+    
+    this.#begin_include = begin_include;
+    this.#end_exclude = end_exclude;
+    
+    return this.toString();
+  }
+
+  /*
+  locate a whole subview of parent <view-content>,
+  after this <view-content>
+  if successed, <view-content> will be updated to this subview
+  returns:
+    newest <view-content>
+  */
+  next(){
+    let begin_include;
+    let end_exclude;
+    
+    begin_include = this.#end_exclude;
+    this.expand();
+    end_include = this.#end_exclude;
+    
+    this.#view_level.push(
+      [this.#begin_include, this.#end_exclude]
+    );
+    
+    this.#begin_include = begin_include;
+    this.#end_exclude = end_exclude;
+    
+    return this.toString();
+  }
+
   
 
 
