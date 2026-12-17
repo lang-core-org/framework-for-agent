@@ -107,6 +107,21 @@ export class edit{
       );
     }
   }
+
+  /*
+  pop lastest view_level, only if exist
+  returns:
+    [<lastest_begin_include>, <lastest_end_exclude>]
+  */
+  #lastest_view_level(){
+    if(this.#view_level.length === 0){
+      throw new Error(
+        "<view-content> is whole <content>"
+      );
+    }else{
+      return this.#view_level.pop();
+    }
+  }
   
   /*
   locate a subview of <view-content> between <before> and <after>,
@@ -155,11 +170,11 @@ export class edit{
     let end_exclude;
     
     end_exclude = this.#begin_include;
-    this.expand();
-    begin_include = this.#begin_include;
+    let [parent_begin_include, parent_end_exclude] = this.#lastest_view_level();
+    begin_include = parent_begin_include;
     
     this.#view_level.push(
-      [this.#begin_include, this.#end_exclude]
+      [parent_begin_include, parent_end_exclude]
     );
 
     [begin_include, end_exclude] = this.#subview(
@@ -191,11 +206,11 @@ export class edit{
     let end_exclude;
     
     begin_include = this.#end_exclude;
-    this.expand();
-    end_exclude = this.#end_exclude;
+    let [parent_begin_include, parent_end_exclude] = this.#lastest_view_level();
+    end_exclude = parent_end_exclude;
     
     this.#view_level.push(
-      [this.#begin_include, this.#end_exclude]
+      [parent_begin_include, parent_end_exclude]
     );
 
     [begin_include, end_exclude] = this.#subview(
@@ -217,14 +232,8 @@ export class edit{
     newest <view-content>
   */
   expand(){
-    if(this.#view_level.length === 0){
-      throw new Error(
-        "<view-content> is whole <content>"
-      );
-    }else{
-      [this.#begin_include, this.#end_exclude] = this.#view_level.pop();
-      return this.toString();
-    }
+    [this.#begin_include, this.#end_exclude] = this.#lastest_view_level();
+    return this.toString();
   }
   
   /*
