@@ -247,6 +247,37 @@ export class edit{
     }
   }
 
+  
+  /*
+  check <view-content> via regexp under mode gv
+  returns:
+  [
+     {
+        "this_matched": <this matched whole text>,
+        "variable": {<named group>: <matched value>, ...}
+    }, ...
+  ]
+  */
+  check(regexp){
+    if(typeof(regexp) === "string"){
+      regexp = new RegExp(regexp, "gv");
+      let match_result = [];
+      for(let matched of this.toString().matchAll(regexp)){
+        match_result.push(
+          {
+            "this_matched": matched[0],
+            "variable": match.groups ?? {}
+          }
+        );
+      }
+      return match_result;
+    }else{
+      throw new Error(
+        "edit.check(regexp): requires regexp is string"
+      );
+    }
+  }
+
   /*
    return <view-content>
   */
