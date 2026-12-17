@@ -2,13 +2,19 @@
 export class edit{
   /*
   <view-content> : <content> from <begin_include> to <end_exclude>
+  <view-content> is whole <content> in default
   */
   #content;
   #begin_include;
   #end_exclude;
 
-  #find_unique(sub,info,pos){
-    let k = this.#content.indexOf(sub,pos);
+  /*
+    [[<begin_include>, <end_exclude>], ...]
+  */
+  #view_level = [];
+
+  #find_unique(sub, info, pos){
+    let k = this.#content.indexOf(sub, pos);
     let is_exist = (t) => pos <= t && t + sub.length <= this.#end_exclude;
     let where = `<content> from ${pos} (includes) to ${this.#end_exclude} (excludes)`;
     if(is_exist(k) === false){
@@ -17,7 +23,7 @@ export class edit{
       );
     }else if(
       is_exist(
-        this.#content.indexOf(sub,k + 1)
+        this.#content.indexOf(sub, k + 1)
       ) === false
     ){
       return k;
@@ -29,13 +35,13 @@ export class edit{
   }
   
   /*
-  locate a part of <view-content> between <before> and <after>,
-  if successed, <view-content> will be updated to present located part
+  locate a subview of <view-content> between <before> and <after>,
+  if successed, <view-content> will be updated to this subview
   specially:
      <before> "" is begin of <view-content>
      <after> "" is end of <view-content>
   */
-  locate(before,after){
+  locate(before, after){
     if(
       typeof(before) === "string"
       && typeof(after) === "string"
@@ -45,19 +51,35 @@ export class edit{
       if(before === ""){
         begin_include = this.#begin_include;
       }else{
-        begin_include = this.#find_unique(before,"<before>",this.#begin_include) + before.length;
+        begin_include = this.#find_unique(before, "<before>", this.#begin_include) + before.length;
       }
       if(after === ""){
         end_exclude = this.#end_exclude;
       }else{
-        end_exclude = this.#find_unique(after,"<after>",begin_include);
+        end_exclude = this.#find_unique(after, "<after>", begin_include);
       }
+      this.#view_level.push(
+        [this.#begin_include, this.#end_exclude]
+      );
       this.#begin_include = begin_include;
       this.#end_exclude = end_exclude;
     }else{
       throw new Error(
-        "edit.locate(before,after): requires all params is string"
+        "edit.locate(before, after): requires all params is string"
       );
+    }
+  }
+
+  /*
+  expand <view-content> to parent <view-content>, only if exist
+  */
+  expand(){
+    if(this.#view_level.length === 0){
+      throw new Error(
+        "<view-content> is whole <content>"
+      );
+    }else{
+      [this.#begin_include, this.#end_exclude] = this.#view_level.pop();
     }
   }
   
@@ -67,8 +89,16 @@ export class edit{
   */
   replace(new_content){
     if(typeof(new_content) === "string"){
+      let view_length = this.end_exclude - this.#begin_include;
+      let diff_length = new_content.length - view_length;
+
+      this.#view_level = this.#view_level.map(
+        ([begin_include, end_exclude]) =>
+          [begin_include, end_exclude + diff_length]
+      );
+      
       let begin_include = this.#begin_include;
-      let end_exclude = begin_include + new_content.length;
+      let end_exclude = this.#end_exclude + diff_length;
       
       this.#content =
         this.#content.slice(0, this.#begin_include)
