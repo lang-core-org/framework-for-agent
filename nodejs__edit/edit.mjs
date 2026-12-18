@@ -248,7 +248,7 @@ export class edit{
   }
 
   /*
-  replace unique <old_str> in <view-content> to <new_str>
+  replace unique non-empty <old_str> in <view-content> to <new_str>
   if successed, <view-content> will be changed
   returns:
     newest <view-content>
@@ -258,27 +258,30 @@ export class edit{
       typeof(old_str) === "string"
       && typeof(new_str) === "string"
     ){
-
-      let k = this.#find_unique(
-        old_str,
-        "<old_str>",
-        this.#begin_include,
-        this.#end_exclude
-      );
-      
-      this.#view_level.push(
-        [
+      if(old_str === ""){
+        throw new Error("<old_str> can not be empty");
+      }else{
+        let k = this.#find_unique(
+          old_str,
+          "<old_str>",
           this.#begin_include,
           this.#end_exclude
-        ]
-      );
-
-      this.#begin_include = k;
-      this.#end_exclude = k + old_str.length;
-      
-      this.emplace(new_str);
-
-      return this.expand();
+        );
+        
+        this.#view_level.push(
+          [
+            this.#begin_include,
+            this.#end_exclude
+          ]
+        );
+        
+        this.#begin_include = k;
+        this.#end_exclude = k + old_str.length;
+        
+        this.emplace(new_str);
+        
+        return this.expand();
+      } 
     }else{
       throw new TypeError(
         "edit.replace(old_str, new_str): requires all params is string"
