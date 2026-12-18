@@ -280,7 +280,7 @@ export class edit{
 
       return this.expand();
     }else{
-      return new TypeError(
+      throw new TypeError(
         "edit.replace(old_str, new_str): requires all params is string"
       );
     }
