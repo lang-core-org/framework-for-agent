@@ -66,7 +66,7 @@ export class edit{
       
       return [begin_include, end_exclude];
     }else{
-      throw new Error(
+      throw new TypeError(
         "edit.#subview(before, after): requires all params is string"
       );
     }
@@ -213,12 +213,12 @@ export class edit{
   }
   
   /*
-  replace <view-content> with <new_content>,
+  emplace <view-content> with <new_content>,
   if successed, <view-content> will be updated to present <new_content>
   returns:
     newest <view-content>
   */
-  replace(new_content){
+  emplace(new_content){
     if(typeof(new_content) === "string"){
       let view_length = this.#end_exclude - this.#begin_include;
       let diff_length = new_content.length - view_length;
@@ -241,15 +241,53 @@ export class edit{
 
       return this.toString();
     }else{
-      throw new Error(
-        "edit.replace(new_content): requires new_content is string"
+      throw new TypeError(
+        "edit.emplace(new_content): requires new_content is string"
       );
     }
   }
 
+  /*
+  replace unique <old_str> in <view-content> to <new_str>
+  if successed, <view-content> will be changed
+  returns:
+    newest <view-content>
+  */
+  replace(old_str, new_str){
+    if(
+      typeof(old_str) === "string"
+      && typeof(new_str) === "string"
+    ){
+
+      let k = this.#find_unique(
+        old_str,
+        "<old_str>",
+        this.#begin_include,
+        this.#end_exclude
+      );
+      
+      this.#view_level.push(
+        [
+          this.#begin_include,
+          this.#end_exclude
+        ]
+      );
+
+      this.#begin_include = k;
+      this.#end_exclude = k + old_str.length;
+      
+      this.emplace(new_str);
+
+      return this.expand();
+    }else{
+      return new TypeError(
+        "edit.replace(old_str, new_str): requires all params is string"
+      );
+    }
+  }
   
   /*
-  check <view-content> via regexp under mode gmv
+  check <view-content> via regexp under mode gv
   returns:
   [
      {
@@ -258,9 +296,9 @@ export class edit{
     }, ...
   ]
   */
-  line_checker(regexp){
+  match(regexp){
     if(typeof(regexp) === "string"){
-      regexp = new RegExp(regexp, "gmv");
+      regexp = new RegExp(regexp, "gv");
       let match_result = [];
       for(let matched of this.toString().matchAll(regexp)){
         match_result.push(
@@ -272,8 +310,8 @@ export class edit{
       }
       return match_result;
     }else{
-      throw new Error(
-        "edit.line_checker(regexp): requires regexp is string"
+      throw new TypeError(
+        "edit.match(regexp): requires regexp is string"
       );
     }
   }
@@ -290,7 +328,7 @@ export class edit{
       this.#content = content;
       this.reset();
     }else{
-      throw new Error(
+      throw new TypeError(
         "new edit(content): requires content is string"
       );
     }
